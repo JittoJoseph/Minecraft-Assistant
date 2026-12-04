@@ -1,31 +1,47 @@
 {
   "name": "minecraft-assistant",
   "version": "1.0.0",
-  "description": "Modular Minecraft assistant bot for offline-mode servers",
+  "description": "A self-hosted Minecraft companion bot that farms, follows, guards, and sleeps on command. Built on Mineflayer.",
   "main": "dist/index.js",
-  "scripts": {
-    "start": "node dist/index.js",
-    "dev": "tsx src/index.ts",
-    "build": "npm install --include=dev --no-audit --no-fund && tsc -p tsconfig.json",
-    "build:compile": "tsc -p tsconfig.json",
-    "test": "npm run build:compile --silent && node -e \"console.log('No tests configured')\""
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "commonjs",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [
+    "minecraft",
+    "mineflayer",
+    "bot",
+    "farming",
+    "automation",
+    "typescript"
+  ],
+  "author": "Jitto Joseph",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JittoJoseph/Minecraft-Assistant.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JittoJoseph/Minecraft-Assistant/issues"
+  },
+  "homepage": "https://github.com/JittoJoseph/Minecraft-Assistant#readme",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "dotenv": "^17.4.2",
+    "minecraft-data": "^3.109.1",
     "mineflayer": "^4.37.0",
     "mineflayer-auto-eat": "^5.0.3",
-    "mineflayer-collectblock": "^1.6.0",
     "mineflayer-pathfinder": "^2.4.5",
-    "mineflayer-tool": "^1.2.0",
-    "typescript": "^6.0.3",
     "vec3": "^0.2.0"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",
-    "tsx": "^4.21.0"
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
   }
 }
