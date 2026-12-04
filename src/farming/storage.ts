@@ -603,6 +603,11 @@ export async function depositToChest(
   logger: Logger,
   options: DepositOptions = {},
 ): Promise<DepositResult> {
+  if (!config.depositPoint) {
+    logger.warn("Skipping deposit: DEPOSIT_POINT is not configured.");
+    return { deposited: false, reason: "no_chest" };
+  }
+
   const plans = buildDepositPlan(
     bot,
     config,

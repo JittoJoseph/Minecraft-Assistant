@@ -13,7 +13,7 @@ export function createCommandRouter(
 
   function isAuthorized(username: string): boolean {
     if (!config.trustedPlayers.length) return true;
-    return config.trustedPlayers.includes(username);
+    return config.trustedPlayers.includes(username.toLowerCase());
   }
 
   async function handleChat(

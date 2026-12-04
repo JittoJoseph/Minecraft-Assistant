@@ -152,6 +152,7 @@ export function createFarmService(
   async function maybeDeposit(
     options: { force?: boolean; keepReserve?: boolean } = {},
   ): Promise<boolean> {
+    if (!config.depositPoint) return false;
     if (unloadInProgress && options.force !== true) return false;
     const force = options.force === true;
     const keepReserve = options.keepReserve !== false;

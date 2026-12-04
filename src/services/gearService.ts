@@ -140,6 +140,7 @@ export function createGearService(
   }
 
   async function acquireFromGearChest(): Promise<void> {
+    if (!config.gearChestPosition) return;
     const chestPos = new Vec3(
       config.gearChestPosition.x,
       config.gearChestPosition.y,

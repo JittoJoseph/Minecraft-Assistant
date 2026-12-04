@@ -1,8 +1,6 @@
 import mineflayer from "mineflayer";
 import minecraftData from "minecraft-data";
-import { plugin as collectBlock } from "mineflayer-collectblock";
 import { pathfinder } from "mineflayer-pathfinder";
-import { plugin as toolPlugin } from "mineflayer-tool";
 const autoEatModule = require("mineflayer-auto-eat");
 import config from "../config/env";
 import { createFarmService } from "../farming/farmService";
@@ -54,13 +52,15 @@ function resetTransientState(state: AppState): void {
   state.isFarming = false;
 }
 
-export function createAssistantBot(): void {
+export function createAssistantBot(): { shutdown: () => void } {
   const state = createState(config.spawnBedPosition);
   let reconnectTimer: NodeJS.Timeout | null = null;
   let reconnectAttempt = 0;
   let lastKickWasSpam = false;
   let shouldResumeAutoFarmAfterReconnect = false;
   let activeServices: Services | null = null;
+  let currentBot: mineflayer.Bot | null = null;
+  let shuttingDown = false;
 
   function scheduleReconnect(): void {
     if (reconnectTimer) return;
@@ -86,13 +86,13 @@ export function createAssistantBot(): void {
       host: config.host,
       port: config.port,
       username: config.username,
-      auth: config.auth as "offline" | "microsoft" | "mojang",
+      auth: config.auth,
       version: config.version || undefined,
+      hideErrors: true,
     });
+    currentBot = bot;
 
     safeLoadPlugin(bot, pathfinder, "mineflayer-pathfinder");
-    safeLoadPlugin(bot, collectBlock, "mineflayer-collectblock");
-    safeLoadPlugin(bot, toolPlugin, "mineflayer-tool");
     safeLoadPlugin(bot, autoEatModule, "mineflayer-auto-eat");
 
     let patrolWatchdogTimer: NodeJS.Timeout | null = null;
@@ -165,7 +165,7 @@ export function createAssistantBot(): void {
       reconnectAttempt = 0;
       resetTransientState(state);
       logger.info(
-        `Spawned as '${bot.username}' (${config.appName} | ${config.inGameLabel}).`,
+        `Spawned as '${bot.username}' on ${config.host}:${config.port} (Minecraft ${bot.version}).`,
       );
 
       const mcData = minecraftData(bot.version);
@@ -344,14 +344,6 @@ export function createAssistantBot(): void {
         bot.entity.velocity.set(raw.x / 8000, raw.y / 8000, raw.z / 8000);
       });
 
-      if (config.afkPosition) {
-        state.afkPosition = {
-          x: config.afkPosition.x,
-          y: config.afkPosition.y,
-          z: config.afkPosition.z,
-        };
-      }
-
       services.gear.ensureCombatGear("spawn").catch((error: unknown) => {
         logger.warn(
           "Spawn gear check failed.",
@@ -424,10 +416,24 @@ export function createAssistantBot(): void {
       flowRestartInProgress = false;
       pendingFlowRestartReason = null;
       clearPatrolWatchdog();
+      if (shuttingDown) {
+        logger.info("Disconnected.");
+        return;
+      }
       logger.warn("Disconnected from server.");
       scheduleReconnect();
     });
   }
 
+  function shutdown(): void {
+    shuttingDown = true;
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    currentBot?.quit();
+  }
+
   connect();
+  return { shutdown };
 }

@@ -9,14 +9,22 @@ export interface Position3 {
   z: number;
 }
 
+export type AuthMode = "offline" | "microsoft";
+
 export interface AppConfig {
-  appName: string;
-  inGameLabel: string;
   host: string;
   port: number;
   username: string;
-  auth: string;
+  auth: AuthMode;
   version: string | false;
+  commandPrefix: string;
+  trustedPlayers: string[];
+  depositPoint: Position3 | null;
+  gearChestPosition: Position3 | null;
+  spawnBedPosition: Position3 | null;
+  autoFarmOnStart: boolean;
+  discordWebhookUrl: string;
+  healthPort: number | null;
   followDistance: number;
   farmScanRadius: number;
   farmScanMaxBlocks: number;
@@ -25,7 +33,6 @@ export interface AppConfig {
   farmCycleMaxMs: number;
   autoFarmIntervalMs: number;
   movementTimeoutMs: number;
-  depositPoint: Position3;
   depositSearchRadius: number;
   inventoryDepositThreshold: number;
   inventoryDepositIntervalMs: number;
@@ -33,17 +40,10 @@ export interface AppConfig {
   autoFarmRestartCycleLimit: number;
   autoFarmPatrolRestartMs: number;
   patrolRestartMs: number;
-  gearChestPosition: Position3;
   reserve: Record<string, number>;
-  afkPosition: Position3 | null;
-  spawnBedPosition: Position3 | null;
   afkJumpIntervalMs: number;
   reconnectBaseDelayMs: number;
   reconnectMaxDelayMs: number;
-  trustedPlayers: string[];
-  commandPrefix: string;
-  autoFarmOnStart: boolean;
-  discordWebhookUrl: string;
 }
 
 export interface AppState {
